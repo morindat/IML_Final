@@ -1,0 +1,41 @@
+key,n_windows,top1_acc,title,composer
+p0120,75,0.26666666666666666,"Sonata, K239",Domenico Scarlatti
+p1223,67,0.22388059701492538,"Prelude in G-Sharp Minor,Op. 32 No. 12",Sergei Rachmaninoff
+p0958,331,0.19939577039274925,"Sonata No. 16 in G Major, Op. 31 No. 1, I. and II. ",Ludwig van Beethoven
+p1247,117,0.18803418803418803,"Sonata in B-flat Major, K. 333, I. Allegro",Wolfgang Amadeus Mozart
+p0956,138,0.18115942028985507,"Sonata No. 16 in G Major, Op. 31 No. 1, First Movement",Ludwig van Beethoven
+p0053,78,0.15384615384615385,"Etude No. 7 ""Study in Chromatic Steps""",Claude Debussy
+p0117,46,0.15217391304347827,"Sonata in F Minor, K. 466",Domenico Scarlatti
+p0104,56,0.14285714285714285,"Sonata in D Major, K. 118",Domenico Scarlatti
+p0955,140,0.14285714285714285,"Sonata No. 16 Op. 31 No. 1 in G Major, I. Allegro vivace",Ludwig van Beethoven
+p0632,193,0.13989637305699482,Polonaise Op. 26 in E-flat Minor,Frédéric Chopin
+p0924,109,0.13761467889908258,"Sonata in E flat Major, Hob. XVI: 49, I. Allegro",Joseph Haydn
+p0255,173,0.1329479768786127,"Transcendental Etude No. 10 in F Minor, S. 139/10",Franz Liszt
+p0344,184,0.13043478260869565,Impromptu Op. 90 No. 4 in A-flat Major,Franz Schubert
+p0100,77,0.12987012987012986,"Sonata in C Major, K. 132",Domenico Scarlatti
+p1241,155,0.12258064516129032,"Rondo in A Minor,  K. 511",Wolfgang Amadeus Mozart
+p0922,66,0.12121212121212122,"Sonata in D Major, Hob. XVI:24",Joseph Haydn
+p0687,149,0.12080536912751678,"Valse brillante No. 1 in A-flat Major, Op. 34",Frédéric Chopin
+p0634,255,0.11764705882352941,Polonaise Op. 53 in A-flat Major,Frédéric Chopin
+p0167,128,0.1171875,"Concert Etude ""Gnomenreigen""",Franz Liszt
+p0474,188,0.11702127659574468,Valse-Caprice No. 6 from Soirees de Vienne,Franz Schubert
+p0673,492,0.11382113821138211,"Sonata No. 2 in B-flat Minor, Op. 35",Frédéric Chopin
+p1055,239,0.11297071129707113,"Sonata in E Major, Op. 14, No. 1",Ludwig van Beethoven
+p0624,99,0.1111111111111111,"Nocturne in B Major, Op. 9, No. 3",Frédéric Chopin
+p1010,181,0.11049723756906077,"Sonata No. 3 in C Major, Op. 2 No. 3, First Movement",Ludwig van Beethoven
+p0126,344,0.11046511627906977,"Fantasy in F-sharp Minor, Op. 28 (Complete)",Felix Mendelssohn
+p1188,164,0.10975609756097561,Etude-Tableaux Op. 39 No. 5,Sergei Rachmaninoff
+p0481,110,0.10909090909090909,"Song Transcriptions: Aufenthalt, Gretchen am Spinnrade, Standchen von Shakespeare, Der Erlkonig",Franz Schubert / Franz Liszt
+p1147,470,0.10851063829787234,"Intermezzi, Opus 4",Robert Schumann
+p1041,427,0.10304449648711944,"Sonata Op. 31, No. 3 in E-flat Major",Ludwig van Beethoven
+p0672,589,0.09847198641765705,"Sonata No. 2 in B-flat Minor, Op. 35",Frédéric Chopin
+p0613,73,0.0958904109589041,Nocturne Op. 15 No. 1 in F Major,Frédéric Chopin
+p0162,115,0.09565217391304348,Au bord d'une source,Franz Liszt
+p0758,116,0.09482758620689655,"Prelude and Fugue in B-Moll, No. 22 WTKII",Johann Sebastian Bach
+p0549,87,0.09195402298850575,Etude Op. 10 No. 12,Frédéric Chopin
+p0032,151,0.07947019867549669,Sonata No. 9,Alexander Scriabin
+p0751,64,0.078125,"Prelude and Fugue in A-flat Major, WTC I, BWV 862",Johann Sebastian Bach
+p0637,249,0.07630522088353414,Polonaise-Fantasie Op. 61,Frédéric Chopin
+p0552,88,0.06818181818181818,Etude Op. 10 No. 12,Frédéric Chopin
+p0270,265,0.06037735849056604,"Transcendental Etude No. 8, ""Wilde Jagd"", S. 139/8",Franz Liszt
+p0050,119,0.01680672268907563,"Etude ""Pour les accords""",Claude Debussy

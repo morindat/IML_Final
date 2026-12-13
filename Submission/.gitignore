@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+data/maestro-v3.0.0/
+data/*.zip
+.ipynb_checkpoints/

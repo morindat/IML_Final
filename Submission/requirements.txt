@@ -1,0 +1,13 @@
+# Core dependencies.  CPU-only PyTorch is sufficient.
+# Install with:
+#   python -m pip install -r requirements.txt
+# For a CPU-only wheel (smaller download):
+#   python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy>=1.26
+pandas>=2.2
+matplotlib>=3.8
+pretty_midi>=0.2.10
+torch>=2.2
+
+# Only needed to rebuild the PDF report (uses a bundled pandoc; xelatex required)
+pypandoc-binary>=1.13

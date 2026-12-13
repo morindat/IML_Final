@@ -1,0 +1,20 @@
+{
+  "run": "gru_s32",
+  "seq_len": 32,
+  "stride": 24,
+  "train": {
+    "pieces": 120,
+    "notes": 697115,
+    "windows": 28941
+  },
+  "validation": {
+    "pieces": 30,
+    "notes": 160311,
+    "windows": 6655
+  },
+  "test": {
+    "pieces": 40,
+    "notes": 172849,
+    "windows": 7167
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "run": "mlp_s64",
+  "model_type": "mlp",
+  "seq_len": 64,
+  "n_parameters": 2171520,
+  "best_epoch": 1,
+  "best_val_loss": 3.7369334933474447,
+  "train_seconds": 51.2,
+  "test": {
+    "n_windows": 7117,
+    "cross_entropy": 3.658221483230591,
+    "perplexity": 38.79228874651575,
+    "mean_true_log_prob": -3.658221483230591,
+    "top1_acc": 0.09203316003934242,
+    "top5_acc": 0.3155824083181116,
+    "top10_acc": 0.49444990866938315,
+    "mean_rank": 15.472811577912042,
+    "median_rank": 11.0
+  },
+  "baselines_test": {
+    "unigram": {
+      "n_windows": 7117,
+      "cross_entropy": 4.033620218486261,
+      "perplexity": 56.464957160620834,
+      "mean_true_log_prob": -4.033620218486261,
+      "top1_acc": 0.026556133202191936,
+      "top5_acc": 0.13179710552198962,
+      "top10_acc": 0.26457777153294926,
+      "mean_rank": 22.760292257973866,
+      "median_rank": 21.0
+    },
+    "bigram": {
+      "n_windows": 7117,
+      "cross_entropy": 3.7622265685207292,
+      "perplexity": 43.04416013183698,
+      "mean_true_log_prob": -3.7622265685207292,
+      "top1_acc": 0.08261908107348602,
+      "top5_acc": 0.2675284529998595,
+      "top10_acc": 0.43108051145145426,
+      "mean_rank": 16.765210060418717,
+      "median_rank": 13.0
+    },
+    "n_windows": 7117
+  },
+  "pieces": {
+    "train": 120,
+    "validation": 30,
+    "test": 40
+  },
+  "windows": {
+    "train": 28786,
+    "validation": 6614,
+    "test": 7117
+  },
+  "test_notes": 172849
+}

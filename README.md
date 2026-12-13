@@ -1,7 +1,41 @@
-# Formula 1 Race Outcome Prediction with Sequential Models
+# IML Final Project — Sequential Models
 
-Final project (Option 1). A GRU/LSTM/Transformer encoder reads a driver's lap
-sequence up to a race-progress cutoff and predicts
+This repository contains **both** final-project options specified in
+[`IML_final.pdf`](IML_final.pdf). They are independent, self-contained
+submissions, and each has its own code, report and setup instructions.
+
+| Option | Project | Code | Report |
+|---|---|---|---|
+| **Option 1** | Formula 1 race outcome prediction from partial lap sequences | `f1seq/` | `report.md` |
+| **Option 2** | Piano music generation (next-note prediction + sampling) | `Submission/musicgen/` | `Submission/report.pdf` |
+
+* The Option 1 write-up and reproduction steps are in this README (below).
+* The Option 2 write-up is in [`Submission/README.md`](Submission/README.md).
+
+## Repository layout
+
+```
+IML_Final/
+  f1seq/                  Option 1: F1 package (data, features, models, training)
+  report.md              Option 1: report
+  slides/                Option 1: presentation deck
+  outputs/               Option 1: metrics, figures, checkpoints
+  Submission/            Option 2: complete, self-contained submission
+    musicgen/            Option 2: MAESTRO parsing, models, training, sampling
+    report.pdf           Option 2: report
+    outputs/             Option 2: checkpoints, metrics, MIDI, figures
+```
+
+Both options are evaluated as specified: preprocessing is fitted on training
+data only, official results/labels are never used as inputs, and predictions
+are produced from causal information at each evaluation point.
+
+---
+
+# Option 1 — Formula 1 Race Outcome Prediction
+
+A GRU/LSTM/Transformer encoder reads a driver's lap sequence up to a
+race-progress cutoff and predicts
 
 * the **final classification position** (rank regression: MAE, Spearman), and
 * the **race winner** as a probability distribution over the drivers
@@ -60,7 +94,7 @@ data only, and official results are used only as labels.
 
 ---
 
-## 2. Repository layout
+## 2. Repository layout (Option 1)
 
 ```
 f1seq/
@@ -103,7 +137,6 @@ python -m f1seq.download --seasons 2023 2024
 # 2) build the driver-lap table
 python -m f1seq.build
 
-# 3) run all experiments (4 parallel workers -> ~10 min on 4 cores)
 # 2b) optional leakage / integrity checks
 python -m f1seq.validate
 
@@ -267,25 +300,62 @@ analysis → findings → limitations → reproducibility.
 * **Winner probabilities** are only as good as 12 test races allow; accuracy is
   a high-variance statistic at that sample size.
 
-## 8. Notes for the demonstration / viva
+---
 
-* **Tensor dimensions.** `X: (B, L, 18)`, `mask: (B, L)`, `static: (B, 12)`,
-  `driver_idx/team_idx: (B,)`, rank output `(B,)`, winner output `(B,)` with a
-  per-race softmax over the batch's race groups.
-* **Temporal processing.** GRU/LSTM use packed sequences and the last valid
-  hidden state, so padding never enters the recurrence; the Transformer uses a
-  key-padding mask and masked mean pooling.
-* **Leakage.** Cutoff derived from the leader's lap-end time; all features are
-  causal; scalers and vocabularies fitted on 2023 only; labels only as targets.
-* **Inference.** `python -m f1seq.predict` rebuilds a sequence from the cached
-  lap table for a chosen race/stage and prints predicted positions and win
-  probabilities from a saved checkpoint.
-* **Reproducibility.** Seeds are fixed, the API cache is on disk, and every
-  metric in the report is in `outputs/metrics/runs.csv`.
+# Option 2 — Piano Music Generation
 
-## 9. Attribution
+A GRU trained on **MAESTRO v3.0.0** predicts the next piano note from the
+previous notes and generates new continuations from short seed passages.
+
+| Item | Location |
+|---|---|
+| Code | `Submission/musicgen/` |
+| Notebook walkthrough | `Submission/notebooks/walkthrough.ipynb` |
+| Report (PDF) | `Submission/report.pdf` |
+| Generated MIDI (12 main + 2 demos) | `Submission/outputs/generated_midi/` |
+| Dataset attribution and licence | `Submission/NOTICE.md` |
+
+Results on 40 held-out MAESTRO test performances (7,117 windows, 172,849
+notes):
+
+| Model | Cross-entropy | Perplexity | Top-1 | Top-5 |
+|---|---:|---:|---:|---:|
+| Unigram frequency baseline | 4.034 | 56.46 | 2.66 % | 13.18 % |
+| Bigram frequency baseline | 3.762 | 43.04 | 8.26 % | 26.75 % |
+| **GRU, 64-note context** | **3.344** | **28.33** | **11.56 %** | **42.39 %** |
+
+Greedy decoding collapses into a short repeated figure, while temperature
+sampling gives far more varied continuations (42.3 vs 2.3 unique pitches per
+160-note continuation). Full tables, the sequence-length comparison, the MLP
+control and the error analysis are in `Submission/report.pdf`.
+
+## Quick start (Option 2)
+
+```bash
+cd Submission
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+python -m musicgen.download                                  # MAESTRO v3.0.0
+python -m musicgen.data                                      # parse + cache MIDI
+python -m musicgen.train --runs gru_s32 gru_s64 gru_s128 mlp_s64
+python -m musicgen.sampling --run gru_s64 --seeds 3 --notes 160
+python -m musicgen.plots --all
+```
+
+See [`Submission/README.md`](Submission/README.md) for the full pipeline,
+tokenisation details, generated-file index and limitations. The MAESTRO dataset
+and derived MIDI files are used under **CC BY-NC-SA 4.0**.
+
+---
+
+# Attribution
 
 * OpenF1 — https://openf1.org (timing data), non-commercial/educational use.
 * Jolpica-F1 (Ergast successor) — https://github.com/jolpica/jolpica-f1
   (starting grids and results).
 * FastF1 issue #978 — upstream archive authentication change.
+* MAESTRO v3.0.0 (Option 2) — Hawthorne et al., ICLR 2019,
+  https://arxiv.org/abs/1810.12247, CC BY-NC-SA 4.0. See
+  `Submission/NOTICE.md` for the full citation.

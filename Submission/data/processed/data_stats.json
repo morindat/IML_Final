@@ -1,0 +1,28 @@
+{
+  "source": "MAESTRO v3.0.0 (MIDI-only archive)",
+  "metadata_rows": 1276,
+  "pieces_parsed": 1276,
+  "notes_total_raw": 7040164,
+  "notes_total_clean": 7040164,
+  "notes_dropped": 0,
+  "hours": 198.99,
+  "per_split": {
+    "train": {
+      "pieces": 962,
+      "notes": 5659329,
+      "hours": 159.48
+    },
+    "validation": {
+      "pieces": 137,
+      "notes": 639425,
+      "hours": 19.47
+    },
+    "test": {
+      "pieces": 177,
+      "notes": 741410,
+      "hours": 20.04
+    }
+  },
+  "tie_breaking": "sort by (onset, pitch, end); percussion dropped",
+  "vocabulary": "MIDI pitches 0-127"
+}

@@ -1,0 +1,20 @@
+{
+  "run": "mlp_s64",
+  "seq_len": 64,
+  "stride": 24,
+  "train": {
+    "pieces": 120,
+    "notes": 697115,
+    "windows": 28786
+  },
+  "validation": {
+    "pieces": 30,
+    "notes": 160311,
+    "windows": 6614
+  },
+  "test": {
+    "pieces": 40,
+    "notes": 172849,
+    "windows": 7117
+  }
+}

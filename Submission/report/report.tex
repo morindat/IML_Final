@@ -1,0 +1,387 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  10pt,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\usepackage{setspace}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Generating Piano Music with a Recurrent Neural Network},
+  pdfauthor={Papaa Morindat · 1020241748},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Generating Piano Music with a Recurrent Neural Network}
+\usepackage{etoolbox}
+\makeatletter
+\providecommand{\subtitle}[1]{% add subtitle to \maketitle
+  \apptocmd{\@title}{\par {\large #1 \par}}{}{}
+}
+\makeatother
+\subtitle{Introduction to Machine Learning --- Final Project, Option 2}
+\author{Papaa Morindat · 1020241748}
+\date{13 December 2026}
+
+\begin{document}
+\maketitle
+
+\setstretch{1.0}
+\section{1. What the task is}\label{what-the-task-is}
+
+The goal is to teach a model to continue a piece of piano music. The
+model is given a short seed passage and must predict the next note, then
+the note after that, and so on. Each prediction is a choice from the 128
+MIDI pitches. This is a sequential prediction problem: the right note
+depends on the notes that came before it.
+
+I train a small recurrent neural network (a GRU) on piano performances
+from the MAESTRO dataset. The main questions are:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Can the model predict the next note better than a simple frequency
+  baseline?
+\item
+  Does a longer input sequence help?
+\item
+  How does the decoding method change the generated music?
+\end{enumerate}
+
+\section{2. Data}\label{data}
+
+I use \textbf{MAESTRO v3.0.0} (MIDI-only archive). The corpus contains
+1,276 piano performances, 7,040,164 note events and 198.99 hours of
+music. The official splits are 962 training, 137 validation and 177 test
+performances. The dataset is licensed under CC BY-NC-SA 4.0 and is cited
+at the end of this report.
+
+Every MIDI file is parsed once. Percussion tracks are ignored and all
+other instruments are merged. Notes are sorted by
+\texttt{(onset,\ pitch,\ end)}, so simultaneous notes are ordered by
+pitch. Each note becomes one pitch token between 0 and 127. Duration and
+velocity are not modelled in the core task.
+
+Because training all 962 pieces on a CPU is slow, I use a fixed random
+subset of each official split. The subsets are drawn independently, so
+no piece is in two splits.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lrrrr@{}}
+\toprule\noalign{}
+Split & Official pieces & Pieces used & Notes used & Windows (T=64) \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Train & 962 & 120 & 697,115 & 28,786 \\
+Validation & 137 & 30 & 160,311 & 6,614 \\
+Test & 177 & 40 & 172,849 & 7,117 \\
+\end{longtable}
+}
+
+Input windows are built \textbf{inside one piece}. A window contains 64
+consecutive pitches and the target is the next pitch. A stride of 24
+controls how many windows are taken. No window crosses a piece boundary.
+Frequency baselines are fitted only on training notes. The test split is
+used once, after training.
+
+\section{3. Model and training}\label{model-and-training}
+
+The model is deliberately small and easy to explain:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  An \textbf{embedding} turns each pitch into a vector of 128 numbers.
+\item
+  A \textbf{GRU} reads the 64 vectors one at a time and keeps a hidden
+  state of size 256. The hidden state is the model's memory of the notes
+  heard so far.
+\item
+  A \textbf{linear layer} turns the final hidden state into 128 scores,
+  one for each possible next pitch.
+\item
+  \textbf{Softmax} turns the scores into probabilities. The loss is the
+  cross-entropy between these probabilities and the true next pitch.
+\end{enumerate}
+
+In tensor terms, a batch of 256 windows has shape \texttt{(256,\ 64)}.
+After the embedding it is \texttt{(256,\ 64,\ 128)}, after the GRU
+\texttt{(256,\ 64,\ 256)}, and the final scores are
+\texttt{(256,\ 128)}. Only the last time step is classified.
+
+I use AdamW with learning rate 2e-3, weight decay 1e-4 and gradient
+clipping at 1.0. Dropout is 0.2. The best epoch is chosen by validation
+loss with early stopping (patience 3). Every GRU run has 345,728
+trainable parameters; the MLP control has 2,171,520. I compare four
+configurations:
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Run & Change \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+GRU T=32 & shorter context \\
+\textbf{GRU T=64} & main model \\
+GRU T=128 & longer context \\
+MLP T=64 & no recurrence (control) \\
+\end{longtable}
+}
+
+Two frequency baselines are fitted on training notes: a \textbf{unigram}
+model that ignores context, and a \textbf{bigram} model that uses only
+the previous pitch.
+
+\section{4. Results}\label{results}
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}lrrrrr@{}}
+\toprule\noalign{}
+Model & Cross-entropy & Perplexity & Top-1 & Top-5 & Top-10 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Unigram baseline & 4.034 & 56.46 & 2.7 \% & 13.2 \% & 26.5 \% \\
+Bigram baseline & 3.762 & 43.04 & 8.3 \% & 26.8 \% & 43.1 \% \\
+GRU (T=64) & \textbf{3.344} & 28.33 & 11.6 \% & 42.4 \% & 62.1 \% \\
+GRU (T=32) & 3.366 & 28.95 & 11.7 \% & 40.9 \% & 61.2 \% \\
+GRU (T=128) & 3.360 & 28.78 & \textbf{12.1 \%} & 41.0 \% & 61.5 \% \\
+MLP (T=64) & 3.658 & 38.79 & 9.2 \% & 31.6 \% & 49.4 \% \\
+\end{longtable}
+}
+
+When the exact pitch is wrong, the average absolute error is 11.55
+semitones; 20.8 \% of all predictions are within two semitones. The GRU
+clearly beats both baselines. With a 64-note context, cross-entropy
+falls from 3.76 (bigram) to 3.34, a reduction of 11.1 \%. Top-1 accuracy
+rises from 8.3 \% to 11.6 \%, and top-5 accuracy from 26.8 \% to 42.4
+\%. In other words, the model has learned something beyond the overall
+pitch frequency and beyond the single previous note.
+
+The context length makes only a small difference. T=32, T=64 and T=128
+score 3.37, 3.34 and 3.36 cross-entropy respectively, which suggests
+that most of the useful information is local. The MLP, which sees the
+same 64 notes but has no recurrent memory, is worse, so the order of the
+notes matters. It also overfits much faster: its validation loss is best
+after one epoch and then rises sharply.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio,alt={Test performance of the four neural configurations, compared with the frequency baselines.}]{../outputs/figures/fig_model_comparison.png}
+\caption{Test performance of the four neural configurations, compared
+with the frequency baselines.}
+\end{figure}
+
+The model does overfit. Training loss falls to about 3.24 while
+validation loss stays near 3.43, and the best epoch is usually 3 or 4.
+More training data or stronger regularisation would probably help. The
+important comparison is still fair: every model uses the same pieces,
+the same stride and the same test set.
+
+\section{5. Generating music}\label{generating-music}
+
+For generation, the model is primed with the first 64 notes of a
+held-out test piece. It then samples 160 new pitches. With
+\textbf{greedy decoding} it always picks the most likely pitch. With
+\textbf{temperature sampling} it draws from
+\texttt{softmax(scores\ /\ T)}, so a higher temperature gives a flatter
+distribution and more variety. I use three test seeds and four decoding
+settings.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1304}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1739}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Decoding
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Unique pitches (of 160)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Entropy (bits)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Repeat rate
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+4-gram repetition
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+NLL
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Greedy & 2.3 & 0.99 & 0.233 & 0.964 & 1.33 \\
+T = 0.8 & 31.7 & 4.24 & 0.050 & 0.002 & 2.70 \\
+T = 1.0 & 42.3 & 4.86 & 0.029 & 0.000 & 3.26 \\
+T = 1.2 & 47.3 & 5.07 & 0.036 & 0.000 & 3.60 \\
+\end{longtable}
+}
+
+Greedy decoding fails in a very visible way: it settles into a short
+loop of two or three pitches. Temperature sampling avoids this. At
+T=0.8--1.2 the continuations use between 30 and 47 different pitches,
+have low immediate repetition and much higher pitch entropy. The cost is
+that the model's own likelihood of the output falls: the notes are less
+predictable, and some passages sound disconnected. In listening, T=0.8
+gave the best balance; T=1.2 was more varied but less coherent.
+
+\begin{figure}
+\centering
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio,alt={Piano roll of a seed continuation. Grey notes are the held-out seed, orange notes are generated. Greedy decoding repeats two pitches; temperature sampling produces a varied line.}]{../outputs/figures/fig_pianoroll.png}
+\caption{Piano roll of a seed continuation. Grey notes are the held-out
+seed, orange notes are generated. Greedy decoding repeats two pitches;
+temperature sampling produces a varied line.}
+\end{figure}
+
+\begin{figure}
+\centering
+\includegraphics[width=1\linewidth,height=\textheight,keepaspectratio,alt={Diversity statistics for greedy decoding and three temperatures.}]{../outputs/figures/fig_sampling.png}
+\caption{Diversity statistics for greedy decoding and three
+temperatures.}
+\end{figure}
+
+All 12 main generated files (plus two short notebook demos) are in
+\texttt{outputs/generated\_midi/}, with a listening index in that
+folder. They are derivatives of MAESTRO and are shared under CC BY-NC-SA
+4.0.
+
+\section{6. Limitations}\label{limitations}
+
+\begin{itemize}
+\tightlist
+\item
+  Only pitch is modelled. Rhythm, duration and velocity are fixed when
+  the MIDI is written, so the output sounds like a fast monophonic
+  melody.
+\item
+  Simultaneous notes are flattened into a sequence. The model does not
+  reconstruct chords.
+\item
+  The training subset is small (120 pieces). Training loss is much lower
+  than validation loss, so the model is overfitting.
+\item
+  Neither decoding method plans ahead. Greedy decoding loops, and
+  temperature sampling can lose the thread after a few notes.
+\item
+  Musical quality was judged by listening and by simple statistics, not
+  by a formal listening test.
+\end{itemize}
+
+\section{7. Conclusion}\label{conclusion}
+
+A small GRU can learn useful local structure in piano music. It predicts
+the next pitch better than unigram and bigram baselines on held-out
+performances, and longer context gives only a small extra gain. The
+decoding method matters as much as the model: greedy decoding is
+repetitive, while temperature sampling produces varied but less
+predictable music. The code, notebook, trained checkpoints, figures and
+generated MIDI files are included so that every number in this report
+can be reproduced.
+
+\section{References}\label{references}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Hawthorne, C., Stasyuk, A., Roberts, A., Simon, I., Huang, C.-Z. A.,
+  Dieleman, S., Elsen, E., Engel, J., \& Eck, D. (2019). \emph{Enabling
+  Factorized Piano Music Modeling and Generation with the MAESTRO
+  Dataset.} ICLR 2019. arXiv:1810.12247.
+\item
+  Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares,
+  F., Schwenk, H., \& Bengio, Y. (2014). \emph{Learning Phrase
+  Representations using RNN Encoder--Decoder for Statistical Machine
+  Translation.} EMNLP 2014.
+\item
+  Hochreiter, S., \& Schmidhuber, J. (1997). \emph{Long Short-Term
+  Memory.} Neural Computation, 9(8), 1735--1780.
+\end{enumerate}
+
+\section{Licence}\label{licence}
+
+The MAESTRO dataset is distributed under the \textbf{Creative Commons
+Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA
+4.0)} licence. The generated MIDI files are adaptations of that data and
+are shared under the same licence. The dataset is not redistributed
+here; it is downloaded from the official URL by
+\texttt{musicgen/download.py}.
+
+\end{document}
